@@ -40,6 +40,12 @@ namespace retronomicon::input {
         virtual const std::vector<std::string>& getEvents() const = 0;
 
         /**
+         * @brief Whether the user asked to close the application, for example
+         * with the window's close button. Stays true once requested.
+         */
+        virtual bool isQuitRequested() const { return false; }
+
+        /**
          * @brief Query if a specific key is currently pressed.
          *
          * @param key Engine-defined unified key enum.

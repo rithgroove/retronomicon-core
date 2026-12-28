@@ -62,8 +62,10 @@ public:
     int getMouseX() const override { return mouseX; }
     int getMouseY() const override { return mouseY; }
     unsigned int getMouseButtons() const override { return mouseButtons; }
+    bool isQuitRequested() const override { return quitAfterPolls > 0 && pollCount >= quitAfterPolls; }
 
     int pollCount = 0;
+    int quitAfterPolls = 0;
     int mouseX = 0;
     int mouseY = 0;
     unsigned int mouseButtons = 0;
@@ -159,4 +161,16 @@ TEST_CASE("GameEngine tick maps input, updates scene, and presents frame", "[eng
     REQUIRE(scene->lastDelta == 0.25f);
     REQUIRE(renderer->clearCount == 1);
     REQUIRE(renderer->showCount == 1);
+}
+
+TEST_CASE("GameEngine run stops when the input requests to quit", "[engine]") {
+    auto engine = makeEngine(std::make_shared<FakeRenderer>(),
+                             std::make_shared<retronomicon::scene::SceneManager>());
+    auto rawInput = std::make_shared<FakeRawInput>();
+    rawInput->quitAfterPolls = 3;
+    engine->setInputModule(std::make_shared<retronomicon::input::InputMap>(), rawInput);
+
+    engine->run();
+
+    REQUIRE(rawInput->pollCount == 3);
 }

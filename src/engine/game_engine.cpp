@@ -129,6 +129,7 @@ namespace retronomicon::engine {
             // m_rawInput->beginFrame();       // optional depending on backend
             m_inputState->beginFrame();
             m_inputMap->updateFromRawInput(m_rawInput, m_inputState);
+            if (m_rawInput->isQuitRequested()) stop();
         }
     }
 

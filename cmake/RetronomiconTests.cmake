@@ -9,7 +9,12 @@ function(retronomicon_register_tests target)
         return()
     endif()
 
-    catch_discover_tests(${target})
+    # Catch2 needs CMake 3.19 to list its tests in CTest. The build runs them either way.
+    if(CMAKE_VERSION VERSION_LESS 3.19)
+        message(STATUS "CMake ${CMAKE_VERSION} is too old to list ${target} in CTest")
+    else()
+        catch_discover_tests(${target})
+    endif()
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND ${target}
         COMMENT "Running ${target}..."
