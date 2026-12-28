@@ -1,6 +1,8 @@
 #pragma once
+#include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <retronomicon/scene/scene.h>
 #include <retronomicon/graphics/renderer/i_renderer.h>
@@ -107,7 +109,22 @@ namespace retronomicon::scene::menu {
             m_idleColor = idleColor;
             m_selectedColor = selectedColor;
         }
+
+        /**
+         * @brief Add a menu item. Call before the scene starts.
+         *
+         * MenuSystem moves between items with the "up" and "down" actions and runs
+         * `onChosen` on "confirm".
+         */
+        void addItem(const std::string& text, std::function<void()> onChosen) {
+            m_items.push_back({text, std::move(onChosen)});
+        }
     protected:
+        struct MenuItem {
+            std::string text;
+            std::function<void()> onChosen;
+        };
+
         /**
          * @brief Create all ECS entities required by the menu.
          *
@@ -121,9 +138,7 @@ namespace retronomicon::scene::menu {
         void initiateSystems();
 
         /**
-         * @brief Build the nine-slice menu panel(s).
-         *
-         * Used for scalable menu backgrounds or window frames.
+         * @brief Build the menu items, on a nine-slice panel if an image was set.
          */
         void buildNineSliceMenu();
 
@@ -153,6 +168,7 @@ namespace retronomicon::scene::menu {
         std::shared_ptr<InputMap> m_inputMap; ///< Input bindings for menu actions.
         std::shared_ptr<RawInput> m_rawInput; ///< Raw hardware input.
 
+        std::vector<MenuItem> m_items; ///< Items in display order.
         std::shared_ptr<Color> m_idleColor;
         std::shared_ptr<Color> m_selectedColor;
 

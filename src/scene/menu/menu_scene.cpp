@@ -8,6 +8,8 @@
 #include "retronomicon/animation/splash/splash_animation_listener.h"
 #include "retronomicon/system/animation_system.h"
 #include "retronomicon/system/input_system.h"
+#include "retronomicon/system/menu_system.h"
+#include "retronomicon/component/menu_list_component.h"
 #include "retronomicon/system/scene_change_system.h"
 #include "retronomicon/system/exit_game_system.h"
 #include "retronomicon/system/generic_system.h"
@@ -62,6 +64,7 @@ namespace retronomicon::scene::menu{
         // Register systems in correct order
         addSystem(std::make_unique<AnimationSystem>());
         addSystem(std::make_unique<InputSystem>(engine->getInputState()));
+        addSystem(std::make_unique<MenuSystem>(engine->getInputState()));
         addSystem(std::make_unique<GenericSystem<SpriteComponent>>());
         addSystem(std::make_unique<AudioSystem>(engine->getAudioPlayer()));
         addSystem(std::make_unique<ExitGameSystem>(engine));
@@ -127,92 +130,49 @@ namespace retronomicon::scene::menu{
     }
 
     void MenuScene::buildNineSliceMenu(){
-        if (m_nineSliceImage){
-            std::cout << "[Menu Scene] Creating 9-slice menu panel" << std::endl;
+        if (!m_nineSliceImage && m_items.empty()) return;
 
-            // -------------- Create entity for panel------------------
-            std::shared_ptr<Entity> panel = std::make_shared<Entity>("nine slice panel");
+        const int windowWidth = m_renderer->getWidth();
+        const int windowHeight = m_renderer->getHeight();
+        const int panelWidth = windowWidth / 2;
+        const int panelHeight = windowHeight / 2;
 
-            // ----------------- Panel size (customize later)--------------------
-            int windowWidth = m_renderer->getWidth();
-            int windowHeight = m_renderer->getHeight();
-            int panelWidth = windowWidth/2;
-            int panelHeight = windowHeight/2;
+        // Anchor the panel's bottom middle 50 pixels above the bottom of the window.
+        auto panel = std::make_shared<Entity>("menu panel");
+        auto transform = panel->addComponent<TransformComponent>(
+            windowWidth / 2.0f, windowHeight - 50, 0.0f, 1.0f, 1.0f);
+        transform->setAnchor(0.5f, 1.0f);
+        panel->addComponent<BoundComponent>(panelWidth, panelHeight);
 
-            // -------------- Add transform component -----------------------
-            std::shared_ptr<TransformComponent> transform = panel->addComponent<TransformComponent>(
-                windowWidth / 2.0f, windowHeight - 50, 0.0f, 1.0f, 1.0f); //100 pixel from below
-            transform->setAnchor(0.5f, 1.0f); // anchor bottom middle
-            transform->setRotation(0.0f); // no rotation
-
-            // --------------- Add NineSlicePanelComponent ----------------------
-            std::shared_ptr<NineSlicePanelComponent> nineSlice = panel->addComponent<NineSlicePanelComponent>(this->m_nineSliceImage);
-            nineSlice->setSlices(16, 16, 16, 16); // default slice sizes, adjust as needed
+        if (m_nineSliceImage) {
+            auto nineSlice = panel->addComponent<NineSlicePanelComponent>(m_nineSliceImage);
+            nineSlice->setSlices(16, 16, 16, 16);
             nineSlice->setSize(panelWidth, panelHeight);
             nineSlice->generateTexture(m_textureManager);
-            panel->addComponent<BoundComponent>(panelWidth,panelHeight);
-
-            // //--------- add newGameEntity -------------------
-            auto newGameEntity = std::make_shared<Entity>("New Game");
-            auto newGameLabelComponent = newGameEntity->addComponent<TextLabelComponent>(m_font,m_idleColor,"New Game");
-            newGameLabelComponent->generateTexture(m_textureManager);
-            // newGameEntity->addComponent<MenuItemComponent>("New Game",m_fontAsset);
-            // newGameEntity->addComponent<SceneChangeComponent>("New Game");
-            // newGameEntity->addComponent<SoundEffectComponent>(m_soundEffectAsset.get(),0);
-            transform = newGameEntity->addComponent<TransformComponent>(30, 30, 0.0f, 1.0f, 1.0f); //100 pixel from below
-            transform->setAnchor(0.0f, 0.0f); // anchor top left
-            transform->setRotation(0.0f); // no rotation
-            newGameEntity->start();
-            panel->addChildEntity(newGameEntity);
-
-            // //--------- add loadProgressEntity -------------------
-            auto loadProgressEntity = std::make_shared<Entity>("Load Progress");
-            auto loadProgressLabelComponent = loadProgressEntity->addComponent<TextLabelComponent>(m_font,m_idleColor,"Load Progress");
-            loadProgressLabelComponent->generateTexture(m_textureManager);
-            // loadProgressEntity->addComponent<MenuItemComponent>("Load Progress",m_fontAsset);
-            // loadProgressEntity->addComponent<SceneChangeComponent>("Splash");
-            // loadProgressEntity->addComponent<SoundEffectComponent>(m_soundEffectAsset.get(),0);
-            transform = loadProgressEntity->addComponent<TransformComponent>(30, 80, 0.0f, 1.0f, 1.0f); //100 pixel from below
-            transform->setAnchor(0.0f, 0.0f); // anchor top left
-            transform->setRotation(0.0f); // no rotation
-            loadProgressEntity->start();
-            panel->addChildEntity(loadProgressEntity);
-
-            // //--------- add optionEntity -------------------
-            auto optionEntity = std::make_shared<Entity>("Option");
-            auto optionLabelComponent = optionEntity->addComponent<TextLabelComponent>(m_font,m_idleColor,"Option");
-            optionLabelComponent->generateTexture(m_textureManager);
-            // optionEntity->addComponent<MenuItemComponent>("Option",m_fontAsset);
-            // optionEntity->addComponent<SceneChangeComponent>("Splash");
-            // optionEntity->addComponent<SoundEffectComponent>(m_soundEffectAsset.get(),0);
-            transform = optionEntity->addComponent<TransformComponent>(30, 130, 0.0f, 1.0f, 1.0f); //100 pixel from below
-            transform->setAnchor(0.0f, 0.0f); // anchor top left
-            transform->setRotation(0.0f); // no rotation
-            optionEntity->start();
-            panel->addChildEntity(optionEntity);
-
-            // //--------- add exitEntity -------------------
-            auto exitEntity = std::make_shared<Entity>("Exit Game");
-            auto exitLabelComponent = exitEntity->addComponent<TextLabelComponent>(m_font,m_idleColor,"Exit Game");
-            exitLabelComponent->generateTexture(m_textureManager);
-            // exitEntity->addComponent<MenuItemComponent>("Exit Game",m_fontAsset);
-            // exitEntity->addComponent<SoundEffectComponent>(m_soundEffectAsset.get(),0);
-            // exitEntity->addComponent<ExitGameComponent>();
-            transform = exitEntity->addComponent<TransformComponent>(30, 180, 0.0f, 1.0f, 1.0f); //100 pixel from below
-            transform->setAnchor(0.0f, 0.0f); // anchor top left
-            transform->setRotation(0.0f); // no rotation
-            exitEntity->start();
-            panel->addChildEntity(exitEntity);
-
-
-            //--------- initiate panel -------------------
-            panel->start();
-
-            //--------- add nine slice panel as child entity -------------------
-            this->addChildEntity(panel);
-
         }
+
+        auto menu = panel->addComponent<MenuListComponent>();
+        menu->setColors(m_idleColor, m_selectedColor);
+        menu->setOnChosen([items = m_items](std::size_t index) {
+            if (items[index].onChosen) items[index].onChosen();
+        });
+
+        float y = 30;
+        for (const auto& item : m_items) {
+            auto entity = std::make_shared<Entity>(item.text);
+            entity->addComponent<TransformComponent>(30, y, 0.0f, 1.0f, 1.0f)->setAnchor(0.0f, 0.0f);
+            auto label = entity->addComponent<TextLabelComponent>(m_font, m_idleColor, item.text);
+            label->generateTexture(m_textureManager);
+            menu->addItem(label);
+            panel->addChildEntity(entity);
+            entity->start();
+            y += 50;
+        }
+
+        panel->start();
+        addChildEntity(panel);
     }
+
     void MenuScene::shutdown() {
         m_elapsedTime = 0.0;
         m_backgroundEntity.reset();

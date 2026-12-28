@@ -111,6 +111,23 @@ namespace retronomicon::input {
         }
 
         /**
+         * @brief Bind "up", "down", "confirm" and "cancel" for keyboards and gamepads.
+         *
+         * Arrows or the D-pad move, Enter, Space or A confirm, and Escape or B cancel.
+         */
+        void bindMenuActions() {
+            bindAction(Key::Up, "up");
+            bindAction(Key::PadUp, "up");
+            bindAction(Key::Down, "down");
+            bindAction(Key::PadDown, "down");
+            bindAction(Key::Enter, "confirm");
+            bindAction(Key::Space, "confirm");
+            bindAction(Key::PadA, "confirm");
+            bindAction(Key::Escape, "cancel");
+            bindAction(Key::PadB, "cancel");
+        }
+
+        /**
          * @brief Remove all of a key's actions, for example before rebinding it.
          *
          * An action left without any key is no longer active.
