@@ -2,7 +2,6 @@ message(STATUS "==== Processing ${CMAKE_CURRENT_LIST_FILE} ====")
 
 # The workspace supplies the graphics target. A standalone engine build can
 # use a sibling checkout or an explicit source directory.
-add_subdirectory(math)
 if(NOT TARGET Retronomicon::Graphics)
     set(RETRONOMICON_GRAPHICS_SOURCE_DIR "${RETRO_DIR}/../retronomicon-graphics"
         CACHE PATH "Shared Retronomicon graphics source")
@@ -16,8 +15,8 @@ add_subdirectory(entity)
 add_subdirectory(component)
 add_subdirectory(system)
 add_subdirectory(manager)
-add_subdirectory(asset)
 add_subdirectory(animation)
+target_link_libraries(retronomicon-animation PUBLIC Retronomicon::Core)
 add_subdirectory(input)
 #add_subdirectory(audio)
 add_subdirectory(engine)
@@ -39,8 +38,7 @@ target_link_libraries(retronomicon
         retronomicon-component
         retronomicon-system
         retronomicon-manager
-        retronomicon-math
-        retronomicon-asset
+        Retronomicon::Core
         retronomicon-animation
         retronomicon-input
         #retronomicon-audio

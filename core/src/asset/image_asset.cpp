@@ -28,7 +28,7 @@ namespace retronomicon::asset {
      */
     ImageAsset::ImageAsset(const std::string& imagePath,
                            const std::string& name)
-        : Asset(imagePath, name) 
+        : Asset(imagePath, name)
     {
         m_path = imagePath;
         m_name = name;
@@ -54,7 +54,7 @@ namespace retronomicon::asset {
     /**
      * @brief Destructor for the image asset
      *
-     * Releases the SDL_Texture from memory
+     * Releases the decoded pixels
      */
     ImageAsset::~ImageAsset() {
         // nothing to cleanup, pixels live in std::vector

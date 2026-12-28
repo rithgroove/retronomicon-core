@@ -7,10 +7,10 @@
 namespace retronomicon::math{
 
     /***************************** To String *****************************/
-    
+
     /**
      * @brief a method to help people debug this object
-     * 
+     *
      * @return Brief summary of this object in string
      */
     std::string Rect::to_string() const{

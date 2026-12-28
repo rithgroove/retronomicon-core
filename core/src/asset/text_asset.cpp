@@ -7,7 +7,7 @@
  */
 namespace retronomicon::asset {
    /***************************** Constructor *****************************/
-    
+
     /**
      * @brief Constructor for the text file asset
      *
@@ -31,7 +31,7 @@ namespace retronomicon::asset {
 
     /**
      * @brief a method to help people debug this object
-     * 
+     *
      * @return Brief summary of this object in string
      */
     std::string TextAsset::to_string() const {

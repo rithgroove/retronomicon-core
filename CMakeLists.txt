@@ -20,6 +20,10 @@ set(RETRO_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include CACHE PATH "Retronomic
 add_subdirectory(external/catch2)
 add_subdirectory(external/json)
 
+if(NOT TARGET Retronomicon::Core)
+    add_subdirectory(core)
+endif()
+
 # Engine source (will add retronomicon library)
 add_subdirectory(src)
 

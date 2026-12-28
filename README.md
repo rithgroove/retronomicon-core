@@ -12,8 +12,6 @@ CMake target builds the modern core modules under `src/`:
 - `component`
 - `system`
 - `manager`
-- `math`
-- `asset`
 - `animation`
 - `input`
 - `engine`
@@ -21,6 +19,25 @@ CMake target builds the modern core modules under `src/`:
 
 The old `src/lib/*` tree still exists as migration/reference material, but most
 of it is not part of the active `retronomicon` target.
+
+## Foundation library
+
+`Retronomicon::Core` provides math, the base asset and font types, and binary,
+text, and image loading. Its headers live in `core/include/retronomicon/`.
+Keep using includes such as `retronomicon/math/rect.h`. The old `include/`
+paths forward to the same definitions.
+
+Build only this C++17 library from the engine repository with the following commands.
+
+```sh
+git submodule update --init external/stb
+cmake -S core -B build-core
+cmake --build build-core --target retronomicon-core
+```
+
+The full engine also requires the workspace's `retronomicon-graphics/`
+directory. Set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if it is outside the
+default sibling location.
 
 ## Backend Contracts
 

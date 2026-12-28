@@ -10,11 +10,11 @@ namespace retronomicon::math{
     /***************************** Constructor *****************************/
 
     /**
-     * @brief constructor with 2 points 
-     * 
+     * @brief constructor with 2 points
+     *
      * @param vector the Vec2 we wanted to convert to Point
      */
-    Point::Point(const Vec2& vector) noexcept 
+    Point::Point(const Vec2& vector) noexcept
         : m_x(vector.x),m_y(vector.y){}
 
     /***************************** Destructor *****************************/
@@ -25,7 +25,7 @@ namespace retronomicon::math{
 
     /**
      * @brief a method to help people debug this object
-     * 
+     *
      * @return Brief summary of this object in string
      */
     std::string Point::to_string() const{
@@ -41,7 +41,7 @@ namespace retronomicon::math{
 
     /**
      * @brief calculate the distance between this point and target point
-     * 
+     *
      * @param target the target point
      * @return the distance in float
      */
@@ -52,10 +52,10 @@ namespace retronomicon::math{
     }
 
     /***************************** Other Methods *****************************/
-    
+
     /**
      * Convert point to Vec2
-     * 
+     *
      * @return the vec2 representation of current point
      */
     Vec2 Point::toVec2() const noexcept{

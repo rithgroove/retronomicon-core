@@ -40,7 +40,7 @@ namespace retronomicon::asset {
 
     /**
      * @brief Textual representation of this asset (for debugging / editor)
-     *     
+     *
      * @return string representation
      */
     std::string BinaryAsset::to_string() const {
