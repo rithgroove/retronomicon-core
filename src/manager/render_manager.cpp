@@ -18,7 +18,7 @@ void RenderManager::clear() {
 
 void RenderManager::render(std::weak_ptr<entity::Entity> root) {
     if (auto entity = root.lock(); entity && m_server) {
-        system::RenderSystem::submit(*entity, *m_server);
+        system::RenderSystem::submitScene(*entity, *m_server);
     }
 }
 

@@ -20,6 +20,9 @@ public:
 
     std::shared_ptr<IRenderer> getRenderer() const { return m_renderer; }
 
+    // Logical size, mouse conversion, and frame statistics. Null without a renderer.
+    graphics::renderer::RenderingServer* getRenderingServer() const { return m_server.get(); }
+
 private:
     std::shared_ptr<IRenderer> m_renderer;
     std::unique_ptr<graphics::renderer::RenderingServer> m_server;

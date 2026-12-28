@@ -48,12 +48,12 @@ namespace retronomicon::input {
         virtual bool isKeyPressed(Key key) const = 0;
 
         /**
-         * @brief Get the current mouse cursor X position (in window coords).
+         * @brief Get the current mouse cursor X position in output pixels.
          */
         virtual int getMouseX() const = 0;
 
         /**
-         * @brief Get the current mouse cursor Y position (in window coords).
+         * @brief Get the current mouse cursor Y position in output pixels.
          */
         virtual int getMouseY() const = 0;
 

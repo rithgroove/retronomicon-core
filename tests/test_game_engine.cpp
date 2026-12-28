@@ -119,6 +119,7 @@ TEST_CASE("GameEngine init validates injected core systems", "[engine]") {
         sceneManager);
 
     REQUIRE_FALSE(engineWithoutRenderer->init("test", 800, 600));
+    REQUIRE(renderManagerWithoutRenderer->getRenderingServer() == nullptr);
 
     auto renderer = std::make_shared<FakeRenderer>();
     auto engine = makeEngine(renderer, sceneManager);

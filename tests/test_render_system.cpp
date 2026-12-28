@@ -1,5 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "retronomicon/component/camera_component.h"
+#include "retronomicon/component/clip_component.h"
+#include "retronomicon/component/screen_space_component.h"
 #include "retronomicon/component/nine_slice_panel_component.h"
 #include "retronomicon/component/sprite_component.h"
 #include "retronomicon/component/text_label_component.h"
@@ -7,6 +10,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <random>
 
 namespace {
@@ -19,12 +23,15 @@ struct Quad {
     float rotation;
     float alpha;
     graphics::Color color;
+    std::optional<graphics::renderer::Viewport> clip;
 };
 
 class Recorder : public graphics::renderer::IRenderer {
 public:
     std::vector<Quad> draws;
     int frames = 0;
+    std::optional<graphics::renderer::Viewport> clip;
+    void setClip(const std::optional<graphics::renderer::Viewport>& area) override { clip = area; }
     void init() override {}
     void shutdown() override {}
     int getWidth() const override { return 800; }
@@ -36,7 +43,7 @@ public:
     }
     void renderQuad(graphics::TexturePtr, const math::Rect& dst, const math::Rect& src,
                     float rotation, float alpha, const graphics::Color& color) override {
-        draws.push_back({src, dst, rotation, alpha, color});
+        draws.push_back({src, dst, rotation, alpha, color, clip});
     }
 };
 
@@ -184,5 +191,100 @@ TEST_CASE_METHOD(Fixture, "Panels preserve slice order and sort with other compo
     panel->hide();
     engine.tick(0);
     REQUIRE(recorder->draws.size() == 1);
+}
+
+// Adds a sprite of 8 x 8 units centered on the position.
+std::shared_ptr<entity::Entity> addSprite(Fixture& fixture, const std::shared_ptr<entity::Entity>& parent,
+                                          float x, float y) {
+    auto entity = std::make_shared<entity::Entity>();
+    parent->addChildEntity(entity);
+    entity->addComponent<TransformComponent>(x, y);
+    entity->addComponent<SpriteComponent>(testImage())->generateTexture(fixture.factory);
+    return entity;
+}
+
+TEST_CASE_METHOD(Fixture, "Cameras move the world while UI stays fixed", "[render][camera]") {
+    root->getComponent<TransformComponent>()->setPosition(0, 0);
+    auto world = addSprite(*this, root, 100, 50);
+    auto ui = addSprite(*this, root, 20, 30);
+    ui->addComponent<ScreenSpaceComponent>();
+    ui->getComponent<SpriteComponent>()->setLayer(-100); // UI still draws last.
+    addSprite(*this, ui, 1, 2);
+    auto eye = std::make_shared<entity::Entity>();
+    root->addChildEntity(eye);
+    auto eyeTransform = eye->addComponent<TransformComponent>(100, 50);
+    auto camera = eye->addComponent<CameraComponent>();
+    REQUIRE_THROWS_AS(camera->setZoom(0), std::invalid_argument);
+    root->start();
+
+    camera->setEnabled(false);
+    engine.tick(0);
+    REQUIRE(recorder->draws.size() == 3);
+    REQUIRE(recorder->draws[0].destination.getX() == 100);
+
+    camera->setEnabled(true);
+    engine.tick(0);
+    REQUIRE(recorder->draws.size() == 3);
+    REQUIRE(recorder->draws[0].destination.getX() == 400);
+    REQUIRE(recorder->draws[0].destination.getY() == 225);
+    REQUIRE(recorder->draws[1].destination.getX() == 20);
+    REQUIRE(recorder->draws[2].destination.getX() == 21);
+
+    eyeTransform->setPosition(90, 50);
+    camera->setZoom(3);
+    engine.tick(0);
+    REQUIRE(recorder->draws[0].destination.getX() == 430);
+    REQUIRE(recorder->draws[0].destination.getWidth() == 24);
+    REQUIRE(recorder->draws[1].destination.getX() == 20);
+    REQUIRE(recorder->draws[1].destination.getWidth() == 8);
+    REQUIRE(camera->toWorld({430, 225}, {800, 450}).x == 100);
+}
+
+TEST_CASE_METHOD(Fixture, "Several cameras draw the world in their own areas", "[render][camera]") {
+    root->getComponent<TransformComponent>()->setPosition(0, 0);
+    addSprite(*this, root, 0, 0);
+    const auto addCamera = [&](float x, int order) {
+        auto entity = std::make_shared<entity::Entity>();
+        root->addChildEntity(entity);
+        entity->addComponent<TransformComponent>(0, 0);
+        auto camera = entity->addComponent<CameraComponent>();
+        camera->setViewport(x, 0, 0.5f, 1);
+        camera->setOrder(order);
+        return entity;
+    };
+    auto right = addCamera(0.5f, 1);
+    addCamera(0, 0);
+    root->start();
+    engine.tick(0);
+    REQUIRE(recorder->draws.size() == 2);
+    REQUIRE(recorder->draws[0].destination.getX() == 200);
+    REQUIRE(recorder->draws[0].clip->x == 0);
+    REQUIRE(recorder->draws[0].clip->width == 400);
+    REQUIRE(recorder->draws[1].destination.getX() == 600);
+    REQUIRE(recorder->draws[1].clip->x == 400);
+    REQUIRE(recorder->draws[1].clip->width == 400);
+    right->setInvisible();
+    engine.tick(0);
+    REQUIRE(recorder->draws.size() == 1);
+}
+
+TEST_CASE_METHOD(Fixture, "Clip components limit their subtree", "[render][clip]") {
+    root->getComponent<TransformComponent>()->setPosition(0, 0);
+    auto panel = addSprite(*this, root, 100, 100);
+    panel->addComponent<ClipComponent>(40.0f, 20.0f);
+    auto inner = addSprite(*this, panel, 10, 0);
+    inner->addComponent<ClipComponent>(40.0f, 40.0f);
+    addSprite(*this, inner, 0, 0);
+    addSprite(*this, root, 5, 5);
+    root->start();
+    engine.tick(0);
+    REQUIRE(recorder->draws.size() == 4);
+    REQUIRE(recorder->draws[0].clip->x == 80);
+    REQUIRE(recorder->draws[0].clip->y == 90);
+    REQUIRE(recorder->draws[0].clip->width == 40);
+    REQUIRE(recorder->draws[1].clip->x == 90);
+    REQUIRE(recorder->draws[1].clip->width == 30);
+    REQUIRE(recorder->draws[2].clip->width == 30);
+    REQUIRE_FALSE(recorder->draws[3].clip);
 }
 } // namespace
