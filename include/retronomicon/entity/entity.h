@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <typeindex>
 #include <typeinfo>
+#include <type_traits>
 #include <memory>
 #include <vector>
 #include <string>
@@ -87,7 +88,7 @@ namespace retronomicon::entity{
              * 
              * @return true if visible
              */
-            bool isVisible() {return m_visible;}
+            bool isVisible() const {return m_visible;}
 
             /**
              * @brief method to get this entity parents
@@ -124,6 +125,11 @@ namespace retronomicon::entity{
              * @return list of component in vector formats
              */
             std::vector<std::shared_ptr<Component>> getComponents();
+
+            // Preserve submission order for components with equal layer and depth.
+            const std::vector<std::shared_ptr<Renderable>>& getRenderables() const {
+                return m_renderables;
+            }
 
             /***************************** Utilities *****************************/
 
@@ -189,6 +195,7 @@ namespace retronomicon::entity{
             std::vector<std::shared_ptr<Entity>> m_childEntities; //child entity
             std::weak_ptr<Entity> m_parentEntity;
 
+            std::vector<std::shared_ptr<Renderable>> m_renderables;
             std::unordered_map<std::type_index, std::shared_ptr<Component>> m_components;
     };
 
@@ -206,6 +213,9 @@ namespace retronomicon::entity{
             auto compPtr = std::make_shared<T>(std::forward<Args>(args)...);
             compPtr->setOwner(shared_from_this());
             m_components[typeId] = compPtr;
+            if constexpr (std::is_convertible_v<T*, Renderable*>) {
+                m_renderables.push_back(compPtr);
+            }
 
             return compPtr;
         }

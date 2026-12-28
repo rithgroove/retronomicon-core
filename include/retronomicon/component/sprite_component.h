@@ -30,7 +30,7 @@ namespace retronomicon::component {
      *  1. `start()` caches Transform, Bound, Animation components.
      *  2. `generateTexture()` is called when ImageAsset is ready.
      *  3. `update()` may advance animation events (optional).
-     *  4. `render()` draws the sprite using the backend renderer.
+     *  4. `submit()` queues the sprite for this frame.
      */
     class SpriteComponent : public Component, public Renderable {
     public:
@@ -60,15 +60,10 @@ namespace retronomicon::component {
          */
         void update(float dt) override;
 
-        /**
-         * @brief Render the sprite using the backend renderer.
-         *
-         * If AnimationComponent exists, uses its current frame rect.
-         * Otherwise, draws the entire texture or bound-defined region.
-         *
-         * @param renderer Renderer backend (SDL/OpenGL/…).
-         */
-        void render(std::shared_ptr<IRenderer> renderer) override;
+        void setTint(const graphics::Color& tint) { m_tint = tint; }
+
+        /// Queue the visible geometry without drawing or presenting the frame.
+        void submit(RenderingServer& server) const override;
 
         /**
          * @brief Change the sprite's image at runtime.
@@ -95,6 +90,7 @@ namespace retronomicon::component {
 
         /// Backend native texture (GL texture, SDL texture, etc.).
         std::shared_ptr<Texture> m_texture = nullptr;
+        graphics::Color m_tint = graphics::Color::White();
 
         // Cached ECS-owned components
         std::shared_ptr<TransformComponent>  m_transform = nullptr; ///< Position/rotation/scale data.

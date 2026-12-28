@@ -2,7 +2,7 @@
 #include "retronomicon/entity/entity.h"
 #include "retronomicon/component/transform_component.h"
 #include "retronomicon/component/animation_component.h"
-#include "retronomicon/graphics/i_window.h"
+#include <algorithm>
 #include "retronomicon/math/rect.h"
 #include <iostream>
 
@@ -34,52 +34,34 @@ namespace retronomicon::component {
         // Animation state checks could go here (optional)
     }
     
-    void SpriteComponent::render(std::shared_ptr<IRenderer> renderer)  { 
-        // std::cout<<"hallo1"<<std::endl;
+    void SpriteComponent::submit(RenderingServer& server) const {
         if (!m_transform || !m_texture) return;
-        // std::cout<<"hallo2"<<std::endl;
 
-        float width = m_image->getWidth();
-        float height = m_image->getHeight();
-
-        int windowWidth = renderer->getWidth();
-        int windowHeight = renderer->getHeight();
-
-        Vec2 renderPosition = m_transform->getRenderPosition();
-        int x = static_cast<int>(renderPosition.x);
-        int y = static_cast<int>(renderPosition.y);
-        float w = m_image->getWidth() * m_transform->getScaleX();
-        float h = m_image->getHeight() * m_transform->getScaleY();
-
-        if (m_bound){
-            float boundW = m_bound->getWidth();
-            float boundH = m_bound->getHeight();
-
-            if (boundW > 0 && boundH > 0){
-                float widthScale  = boundW / w;
-                float heightScale = boundH / h;
-
-                float mainScale = 1.0f;
-
-                if (m_bound->getScaleMode() == ScaleMode::Contain) {
-                    mainScale = std::min(widthScale, heightScale);  // Fit inside
-                } else {
-                    mainScale = std::max(widthScale, heightScale);  // Fill bounds
-                }
-
-                w *= mainScale;
-                h *= mainScale;
+        Rect source(0, 0, m_texture->getWidth(), m_texture->getHeight());
+        if (m_animation) {
+            const auto clip = m_animation->getCurrentClip();
+            if (!clip || clip->getCurrentFrameIndex() >= static_cast<std::size_t>(clip->getFrameCount())) {
+                return;
             }
+            source = clip->getCurrentFrame().getRect();
         }
 
-        Rect source(0.0f,0.0f,width,height) ;
-        Rect destination(Point(x,y),Point(m_transform->getAnchorX(),m_transform->getAnchorY()),w,h) ;
-        // std::cout<<destination<<std::endl;
-        if (m_animation) {
-            auto animationFrame  = m_animation->getCurrentFrame();
-            source = animationFrame.getRect();
-        }   
-        renderer->renderQuad(m_texture, destination, source, m_transform->getRotation(), 1.0f);
+        float width = source.getWidth() * m_transform->getScaleX();
+        float height = source.getHeight() * m_transform->getScaleY();
+        if (width == 0 || height == 0) return;
+        if (m_bound && m_bound->getWidth() > 0 && m_bound->getHeight() > 0) {
+            const float sx = m_bound->getWidth() / width;
+            const float sy = m_bound->getHeight() / height;
+            const float scale = m_bound->getScaleMode() == ScaleMode::Contain
+                ? std::min(sx, sy) : std::max(sx, sy);
+            width *= scale;
+            height *= scale;
+        }
+
+        const auto position = m_transform->getRenderPosition();
+        const Point anchor(m_transform->getAnchorX(), m_transform->getAnchorY());
+        const Rect destination(Point(position), anchor, width, height);
+        submitQuad(server, m_texture, source, destination, m_transform->getRotation(), m_tint);
     }
 
     void SpriteComponent::changeAsset(std::shared_ptr<asset::ImageAsset> asset) {

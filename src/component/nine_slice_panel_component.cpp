@@ -37,9 +37,7 @@ namespace retronomicon::component {
         m_height = height;
     }
 
-    void NineSlicePanelComponent::render(std::shared_ptr<IRenderer> renderer) {
-        if (!isVisible()) return;
-        if (!renderer) return;
+    void NineSlicePanelComponent::submit(RenderingServer& server) const {
         if (!m_transform || !m_texture || !m_image) return;
 
         int texW = m_image->getWidth();
@@ -78,8 +76,8 @@ namespace retronomicon::component {
             Rect(m_sliceLeft + centerSrcW, m_sliceTop + centerSrcH, m_sliceRight, m_sliceBottom)
         };
 
-        float x = pos.x -(m_width*m_transform->getAnchorX());
-        float y = pos.y -(m_height*m_transform->getAnchorY());
+        float x = pos.x - scaledW * m_transform->getAnchorX();
+        float y = pos.y - scaledH * m_transform->getAnchorY();
 
         // --- 9 destination rects ---
         Rect dst[9] = {
@@ -96,10 +94,11 @@ namespace retronomicon::component {
             Rect(x + m_sliceLeft + centerDstW, y + m_sliceTop + centerDstH, m_sliceRight, m_sliceBottom)
         };
 
-        // Render using existing backend quad rendering
+        // Keep row-major order for all slices at the same layer and depth.
         for (int i = 0; i < 9; ++i) {
-            // std::cout<<dst<<std::endl;
-            renderer->renderQuad(m_texture, dst[i], src[i], m_transform->getRotation(), 1.0f);
+            if (src[i].getWidth() <= 0 || src[i].getHeight() <= 0 ||
+                dst[i].getWidth() <= 0 || dst[i].getHeight() <= 0) continue;
+            submitQuad(server, m_texture, src[i], dst[i], m_transform->getRotation());
         }
     }
 

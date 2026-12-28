@@ -76,14 +76,8 @@ namespace retronomicon::component {
          */
         void update(float dt) override {}
 
-        /**
-         * @brief Render the text label.
-         *
-         * Draws the generated text texture using the provided renderer.
-         *
-         * @param renderer Active rendering backend interface.
-         */
-        void render(std::shared_ptr<retronomicon::graphics::renderer::IRenderer> renderer) override;
+        /// Queue the visible geometry without drawing or presenting the frame.
+        void submit(RenderingServer& server) const override;
 
         /**
          * @brief Set the displayed text.

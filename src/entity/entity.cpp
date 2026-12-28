@@ -87,6 +87,7 @@ namespace retronomicon::entity{
      */
     void Entity::shutdown() {
         // Clean up components if needed
+        m_renderables.clear();
         m_components.clear();
         
         // Shutdown children first (recursive!)

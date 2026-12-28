@@ -224,7 +224,7 @@ namespace retronomicon::engine {
         /**
          * @brief Render the current frame.
          *
-         * Delegates to the RenderManager → Renderer → Scene rendering.
+         * RenderManager collects the scene through RenderSystem and presents the queued draws.
          */
         void render();
     };

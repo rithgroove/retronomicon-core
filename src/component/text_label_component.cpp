@@ -6,7 +6,6 @@ namespace retronomicon::component {
 
 using retronomicon::math::Rect;
 using retronomicon::math::Point;
-using retronomicon::graphics::renderer::IRenderer;
 
 TextLabelComponent::TextLabelComponent(
     std::shared_ptr<FontAsset> font,
@@ -46,12 +45,12 @@ void TextLabelComponent::generateTexture(std::shared_ptr<TextureManager> texMgr)
     m_texture = texMgr->createTexture(m_font);
 }
 
-void TextLabelComponent::render(std::shared_ptr<IRenderer> renderer) {
+void TextLabelComponent::submit(RenderingServer& server) const {
     if (!m_transform || !m_font || !m_texture) return;
     if (m_text.empty()) return;
 
     Vec2 pos = m_transform->getRenderPosition();
-    std::cout<<pos<<std::endl;
+    const Color tint = m_color ? *m_color : Color::White();
     float scaleX = m_transform->getScaleX();
     float scaleY = m_transform->getScaleY();
     float rotation = m_transform->getRotation();
@@ -94,14 +93,7 @@ void TextLabelComponent::render(std::shared_ptr<IRenderer> renderer) {
             glyphH
         );
 
-        renderer->renderQuad(
-            m_texture,
-            dst,
-            src,
-            rotation,
-            m_color->a(),
-            *m_color
-        );
+        submitQuad(server, m_texture, src, dst, rotation, tint);
 
         cursorX += gm->advanceX * scaleX;
     }

@@ -1,43 +1,28 @@
 #pragma once
-#include <memory>
+
 #include "retronomicon/entity/entity.h"
-#include "retronomicon/component/component.h"  
-#include "retronomicon/component/renderable.h"
+#include "retronomicon/graphics/renderer/rendering_server.h"
+#include <memory>
 
-#include <iostream>
-
-/**
- * @brief The namespace for ECS libraries that will be the building blocks for the engine
- */
 namespace retronomicon::manager {
 
-    using retronomicon::entity::Entity;
-    using retronomicon::component::Renderable;
-    using retronomicon::graphics::renderer::IRenderer;
-    /**
-     * @brief Generic class that traverses entities and calls render() on renderable components.
-     */
-    class RenderManager {
-        public:
-            RenderManager(std::shared_ptr<IRenderer> renderer);
+using graphics::renderer::IRenderer;
 
-            /**
-             * @brief Traverse an entity and its children, rendering any Renderable components.
-             *
-             * @param entity Weak pointer to the entity root.
-             */
-            virtual void render(std::weak_ptr<Entity> entity);
+// Keep the engine's clear/render/show lifecycle while deferring draws until show().
+class RenderManager {
+public:
+    explicit RenderManager(std::shared_ptr<IRenderer> renderer);
+    virtual ~RenderManager() = default;
 
-            void clear(){m_renderer->clear();}
-            void show(){
-                m_renderer->show();
-                // std::cout<<"show render manager"<<std::endl;
-            }
+    void clear();
+    virtual void render(std::weak_ptr<entity::Entity> root);
+    void show();
 
-            std::shared_ptr<IRenderer> getRenderer(){return m_renderer;}
-        private:
+    std::shared_ptr<IRenderer> getRenderer() const { return m_renderer; }
 
-            std::shared_ptr<IRenderer> m_renderer;
-    };
+private:
+    std::shared_ptr<IRenderer> m_renderer;
+    std::unique_ptr<graphics::renderer::RenderingServer> m_server;
+};
 
 } // namespace retronomicon::manager

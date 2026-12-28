@@ -151,17 +151,11 @@ namespace retronomicon::engine {
      * @brief the render method
      */
     void GameEngine::render() {
-        // // clear
-        // m_window->clear();
-            // std::cout<<"hello" << std::endl;
         m_renderManager->clear();
-        if (m_activeScene){
+        if (m_activeScene) {
             m_renderManager->render(m_activeScene);
         }
-        // std::cout<<"show game_engine"<<std::endl;
         m_renderManager->show();
-
-        // m_window->present();
     }
 
 

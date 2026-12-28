@@ -15,7 +15,6 @@ namespace retronomicon::component {
     using retronomicon::graphics::Texture;
     using retronomicon::manager::TextureManager;
     using retronomicon::math::Rect;
-    using retronomicon::graphics::renderer::IRenderer;
 
     /**
      * @brief Renders a resizable panel using 9-slicing.
@@ -55,14 +54,8 @@ namespace retronomicon::component {
          */
         void start() override;
 
-        /**
-         * @brief Render the nine-sliced panel.
-         *
-         * The renderer backend receives the final stretched/sliced texture.
-         *
-         * @param renderer Active renderer instance.
-         */
-        void render(std::shared_ptr<IRenderer> renderer) override;
+        /// Queue the visible geometry without drawing or presenting the frame.
+        void submit(RenderingServer& server) const override;
 
         /**
          * @brief Define the pixel borders used for slicing.
