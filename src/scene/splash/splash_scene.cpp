@@ -43,7 +43,8 @@ namespace retronomicon::scene::splash{
         Scene::start();
 
         // Construct ImageAsset directly — it loads during construction
-        try {
+        // Keep it between visits, because the texture cache holds every image it has seen.
+        if (!m_logoImage) try {
             m_logoImage = std::make_shared<ImageAsset>(m_imagePath);
         } catch (const std::exception& e) {
             std::cerr << "[SplashScene] Failed to create ImageAsset: "
@@ -73,8 +74,10 @@ namespace retronomicon::scene::splash{
         m_logoEntity = std::make_shared<Entity>("SplashLogo");
 
 
-        int windowWidth = m_renderer->getWidth();
-        int windowHeight = m_renderer->getHeight();
+        const auto engine = m_gameEngine.lock();
+        if (!engine) return;
+        const int windowWidth = engine->getRenderingServer()->getWidth();
+        const int windowHeight = engine->getRenderingServer()->getHeight();
 
         // Place logo at center (temporary)
         auto transformComponent = m_logoEntity->addComponent<TransformComponent>(windowWidth/2.0f, windowHeight/ 2.0f);
@@ -82,13 +85,17 @@ namespace retronomicon::scene::splash{
         transformComponent->setScale(1.0f,1.0f);
 
         // Attach renderable using the image asset
-        auto spriteComponent = m_logoEntity->addComponent<SpriteComponent>(m_logoImage);
-        spriteComponent->generateTexture(m_textureManager);
+        if (m_logoImage) {
+            auto spriteComponent = m_logoEntity->addComponent<SpriteComponent>(m_logoImage);
+            spriteComponent->generateTexture(m_textureManager);
+        }
 
         // Simple animation + scene change
         // ---------------- setup animation component using m_duration as wait time ------------------------
         std::vector<AnimationFrame> frames; // array of frame
-        frames.emplace_back(0, 0, m_logoImage->getWidth(), m_logoImage->getHeight(), this->m_duration); // create a single frame 
+        const int logoWidth = m_logoImage ? m_logoImage->getWidth() : 0;
+        const int logoHeight = m_logoImage ? m_logoImage->getHeight() : 0;
+        frames.emplace_back(0, 0, logoWidth, logoHeight, this->m_duration); // create a single frame
         auto clip = std::make_shared<AnimationClip>(frames, std::string("logo_wait"), false);  // create animation clip 
         auto logoAnimationComponent = m_logoEntity->addComponent<AnimationComponent>(clip); // create animation component
         logoAnimationComponent->setListener(std::make_shared<SplashAnimationListener>()); // setup listener so it set scene changecomponent to true
@@ -110,7 +117,6 @@ namespace retronomicon::scene::splash{
         );
 
         if (m_sfx){
-            std::cout<<"setup sfx"<<std::endl;
             auto sfx = m_logoEntity->addComponent<SoundEffectComponent>(m_sfx.get(),0);
             sfx->play();
         }
@@ -128,7 +134,6 @@ namespace retronomicon::scene::splash{
     void SplashScene::shutdown() {
         m_elapsedTime = 0.0;
         m_logoEntity.reset();
-        m_logoImage.reset();
         Scene::shutdown();
     }
 

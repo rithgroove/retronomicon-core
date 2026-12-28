@@ -45,7 +45,8 @@ namespace retronomicon::scene::menu{
         Scene::start();
 
         // Construct ImageAsset directly — it loads during construction
-        try {
+        // Keep it between visits, because the texture cache holds every image it has seen.
+        if (!m_backgroundImage) try {
             m_backgroundImage = std::make_shared<ImageAsset>(m_imagePath);
         } catch (const std::exception& e) {
             std::cerr << "[Menu Scene] Failed to create ImageAsset: "
@@ -74,8 +75,10 @@ namespace retronomicon::scene::menu{
     void MenuScene::initiateEntities() {
         m_backgroundEntity = std::make_shared<Entity>("MenuBackground");
 
-        int windowWidth = m_renderer->getWidth();
-        int windowHeight = m_renderer->getHeight();
+        const auto engine = m_gameEngine.lock();
+        if (!engine) return;
+        const int windowWidth = engine->getRenderingServer()->getWidth();
+        const int windowHeight = engine->getRenderingServer()->getHeight();
 
         // Place logo at center (temporary)
         auto transformComponent = m_backgroundEntity->addComponent<TransformComponent>(windowWidth/2.0f, windowHeight/ 2.0f);
@@ -84,8 +87,10 @@ namespace retronomicon::scene::menu{
         transformComponent->setScale(1.0f,1.0f);
 
         // Attach renderable using the image asset
-        auto backgroundComponent = m_backgroundEntity->addComponent<SpriteComponent>(m_backgroundImage);
-        backgroundComponent->generateTexture(m_textureManager);
+        if (m_backgroundImage) {
+            auto backgroundComponent = m_backgroundEntity->addComponent<SpriteComponent>(m_backgroundImage);
+            backgroundComponent->generateTexture(m_textureManager);
+        }
 
         // // Simple animation + scene change
         // // ---------------- setup animation component using m_duration as wait time ------------------------
@@ -132,8 +137,10 @@ namespace retronomicon::scene::menu{
     void MenuScene::buildNineSliceMenu(){
         if (!m_nineSliceImage && m_items.empty()) return;
 
-        const int windowWidth = m_renderer->getWidth();
-        const int windowHeight = m_renderer->getHeight();
+        const auto engine = m_gameEngine.lock();
+        if (!engine) return;
+        const int windowWidth = engine->getRenderingServer()->getWidth();
+        const int windowHeight = engine->getRenderingServer()->getHeight();
         const int panelWidth = windowWidth / 2;
         const int panelHeight = windowHeight / 2;
 
@@ -176,7 +183,6 @@ namespace retronomicon::scene::menu{
     void MenuScene::shutdown() {
         m_elapsedTime = 0.0;
         m_backgroundEntity.reset();
-        m_backgroundImage.reset();
         Scene::shutdown();
     }
 

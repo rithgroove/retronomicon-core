@@ -146,6 +146,10 @@ namespace retronomicon::engine {
         /// @return The active renderer provided by the RenderManager.
         std::shared_ptr<IRenderer> getRenderer() { return m_renderManager->getRenderer(); }
 
+        /// @return The server that draws each frame, or nullptr without a renderer. Lay out
+        /// scenes with its size, which stays fixed once a logical size is set.
+        graphics::renderer::RenderingServer* getRenderingServer() { return m_renderManager->getRenderingServer(); }
+
         /// @return The scene currently active in the SceneManager.
         std::shared_ptr<Scene> getCurrentScene() { return m_sceneManager->getCurrentScene(); }
 

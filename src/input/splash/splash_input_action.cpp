@@ -7,7 +7,6 @@ namespace retronomicon::input::splash {
     void SplashInputAction::execute(std::weak_ptr<Entity> entity,
                                     std::shared_ptr<InputState> state)
     {
-        std::cout <<"execute called"<<std::endl;
         // Attempt to lock the entity
         auto e = entity.lock();
         if (!e) {
@@ -18,7 +17,6 @@ namespace retronomicon::input::splash {
         // Ensure SceneChangeComponent exists
         if (state->wasActionJustPressed("confirm")) {
             // Retrieve component
-            std::cout <<"confirm called"<<std::endl;
             if (!e->hasComponent<SceneChangeComponent>()) {
                 std::cerr << "[SplashInputAction] SceneChangeComponent not found on entity "
                           << e->getName() << "\n";
@@ -30,7 +28,6 @@ namespace retronomicon::input::splash {
             comp->trigger();
         }else if (state->wasActionJustPressed("exit")) {
             // Retrieve component
-            std::cout <<"exit called"<<std::endl;
             if (!e->hasComponent<ExitGameComponent>()) {
                 std::cerr << "[SplashInputAction] ExitGameComponent not found on entity "
                           << e->getName() << "\n";
