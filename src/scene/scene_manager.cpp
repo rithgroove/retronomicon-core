@@ -16,7 +16,11 @@ std::shared_ptr<Scene> SceneManager::changeScene(const std::string& name) {
     if (!scene)
         return nullptr;
 
-    // ✅ Preserve exact old behavior
+    // Shut down first, so requesting the active scene restarts it.
+    if (m_currentScene && m_currentScene->isInitialized()) {
+        m_currentScene->shutdown();
+    }
+
     if (!scene->isInitialized()) {
         scene->start();
     } else if (scene->isRequiresReset()) {
@@ -25,6 +29,10 @@ std::shared_ptr<Scene> SceneManager::changeScene(const std::string& name) {
 
     m_currentScene = scene;
     return m_currentScene;
+}
+
+void SceneManager::setCurrentScene(std::shared_ptr<Scene> scene) noexcept {
+    m_currentScene = std::move(scene);
 }
 
 std::shared_ptr<Scene> SceneManager::getCurrentScene() const {

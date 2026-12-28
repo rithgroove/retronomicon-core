@@ -95,7 +95,7 @@ namespace retronomicon::scene::splash {
         // --------------------------------------------------------------------
         // Scene Dependencies
         // --------------------------------------------------------------------
-        std::shared_ptr<GameEngine>     m_gameEngine;       ///< Engine context.
+        std::weak_ptr<GameEngine>       m_gameEngine;       ///< Engine context.
         std::shared_ptr<IRenderer>      m_renderer;         ///< Cached renderer.
         std::shared_ptr<TextureManager> m_textureManager;   ///< Texture loader.
 

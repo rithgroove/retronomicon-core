@@ -18,7 +18,7 @@ namespace retronomicon::system {
         void update(float dt, std::weak_ptr<Entity> entity) override;
 
     private:
-        std::shared_ptr<GameEngine> m_engine = nullptr; // non-owning pointer to the engine controlling scenes
+        std::weak_ptr<GameEngine> m_engine; // The engine owns the scenes, which own this system.
     };
 
 } // namespace retronomicon::scene

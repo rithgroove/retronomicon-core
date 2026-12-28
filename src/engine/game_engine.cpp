@@ -25,22 +25,20 @@ namespace retronomicon::engine {
 
     /***************************** Main Methods *****************************/
     
-    /**
-     * @brief changes scene using scene manager (with reset/initialization logic)
-     *
-     * @param name the scene name to switch to
-     */
     void GameEngine::changeScene(const std::string& name) {
-        auto nextScene = m_sceneManager->changeScene(name);
-        if (nextScene) {
-
-            // m_activeScene.reset();
-            setScene(nextScene);
-        } else {
-            m_running =false;
-            // Log or handle error: unknown scene name
-            // SDL_Log("Failed to change scene: %s", name.c_str());
+        // Shutting down a scene destroys the systems and entities being updated.
+        if (m_updating) {
+            m_pendingScene = name;
+            return;
         }
+        if (!m_sceneManager->changeScene(name)) {
+            std::cerr << "Failed to change scene, stopping: unknown scene \"" << name << "\"" << std::endl;
+            m_running = false;
+        }
+    }
+
+    void GameEngine::setScene(std::shared_ptr<Scene> newScene) noexcept {
+        m_sceneManager->setCurrentScene(std::move(newScene));
     }
 
     /**
@@ -140,11 +138,20 @@ namespace retronomicon::engine {
      * @param dt, the delta time since last update
      */
     void GameEngine::update(float dt) {
-        //renderer->clear();
-        // m_inputState->updateFromSDL();
-        if (m_activeScene)
-            m_activeScene->update(dt);
-        //renderer->show();
+        // Hold the scene so setScene() cannot destroy it during its own update.
+        if (auto scene = getCurrentScene()) {
+            struct Guard {
+                bool& flag;
+                explicit Guard(bool& value) : flag(value) { flag = true; }
+                ~Guard() { flag = false; }
+            } guard(m_updating);
+            scene->update(dt);
+        }
+        if (m_pendingScene) {
+            const std::string name = std::move(*m_pendingScene);
+            m_pendingScene.reset();
+            changeScene(name);
+        }
     }
 
     /**
@@ -152,8 +159,8 @@ namespace retronomicon::engine {
      */
     void GameEngine::render() {
         m_renderManager->clear();
-        if (m_activeScene) {
-            m_renderManager->render(m_activeScene);
+        if (auto scene = getCurrentScene()) {
+            m_renderManager->render(scene);
         }
         m_renderManager->show();
     }

@@ -44,7 +44,7 @@ namespace retronomicon::system{
         if (auto e = entity.lock()) { // lock() returns a shared_ptr if still valid
             auto egc = e->getComponent<ExitGameComponent>();
             if (egc && egc->isTriggered()) {
-                m_gameEngine->stop();
+                if (auto engine = m_gameEngine.lock()) engine->stop();
             }
 
             for (auto& child : e->getChildren()) {

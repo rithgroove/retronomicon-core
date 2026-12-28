@@ -130,7 +130,7 @@ namespace retronomicon::scene::menu {
         // --------------------------------------------------------------------
         // Scene Resources & Dependencies
         // --------------------------------------------------------------------
-        std::shared_ptr<GameEngine>     m_gameEngine;      ///< Engine access (input, audio, scene switching).
+        std::weak_ptr<GameEngine>       m_gameEngine;      ///< Engine access (input, audio, scene switching).
         std::shared_ptr<IRenderer>      m_renderer;        ///< Cached renderer from RenderManager.
         std::shared_ptr<TextureManager> m_textureManager;  ///< Texture creation backend.
 

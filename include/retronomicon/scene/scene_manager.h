@@ -20,8 +20,7 @@ namespace retronomicon::scene {
      * Scene lifecycle expectations:
      *  - When switching scenes, the previous scene's `shutdown()` is called.
      *  - The new scene’s `start()` method is called before use.
-     *  - If the same scene is requested twice, SceneManager may choose
-     *    to skip reinitialization or reset the scene based on engine policy.
+     *  - Requesting the active scene shuts it down and starts it again.
      */
     class SceneManager {
     public:
@@ -47,15 +46,24 @@ namespace retronomicon::scene {
          * @brief Switch to a named scene, handling shutdown/start transitions.
          *
          * Steps:
-         *  1. Shutdown the current scene (if one exists).
-         *  2. Look up the new scene by name.
-         *  3. Call its `start()` method.
+         *  1. Look up the new scene by name. An unknown name changes nothing.
+         *  2. Shutdown the current scene (if one exists).
+         *  3. Call the new scene's `start()` method, or `reset()` if it is already
+         *     initialized and requires a reset.
          *  4. Mark it as the active scene.
+         *
+         * Do not call this while the current scene updates. Use
+         * GameEngine::changeScene(), which waits for the update to finish.
          *
          * @param name Scene identifier to switch to.
          * @return The newly activated scene, or nullptr if not found.
          */
         std::shared_ptr<Scene> changeScene(const std::string& name);
+
+        /**
+         * @brief Set the active scene without starting it or shutting down the previous one.
+         */
+        void setCurrentScene(std::shared_ptr<Scene> scene) noexcept;
 
         /**
          * @brief Get the currently active scene.

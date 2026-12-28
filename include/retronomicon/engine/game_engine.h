@@ -1,6 +1,8 @@
 #pragma once
 
 #include <memory>
+#include <optional>
+#include <string>
 
 #include "retronomicon/scene/scene.h"
 #include "retronomicon/scene/scene_manager.h"
@@ -71,15 +73,14 @@ namespace retronomicon::engine {
         /***************************** Scene Management *****************************/
 
         /**
-         * @brief Immediately set the active scene (bypasses SceneManager logic).
+         * @brief Immediately set the active scene without starting it or
+         * shutting down the previous one.
          *
          * Used sparingly — normally `changeScene()` is preferred.
          *
          * @param newScene Scene instance to activate.
          */
-        void setScene(std::shared_ptr<Scene> newScene) noexcept {
-            m_activeScene = std::move(newScene);
-        }
+        void setScene(std::shared_ptr<Scene> newScene) noexcept;
 
         /**
          * @brief Register a scene into the SceneManager so it can be accessed by name.
@@ -94,8 +95,13 @@ namespace retronomicon::engine {
         /**
          * @brief Request a change to a named scene.
          *
-         * This handles initialization, reset logic, and returning the
-         * correct instance from SceneManager.
+         * Shuts down the active scene, then starts the named one. Requesting
+         * the active scene restarts it. During an update the change waits until
+         * the update finishes, and the last request wins. An unknown name stops
+         * the main loop.
+         *
+         * Shutdown removes a scene's entities and systems, so add them in the
+         * scene's start() method if the scene can be entered more than once.
          *
          * @param name Name of the scene to switch to.
          */
@@ -200,12 +206,14 @@ namespace retronomicon::engine {
         std::shared_ptr<InputState>    m_inputState;     ///< Unified input state object.
         std::unique_ptr<retronomicon::graphics::IWindow> m_window; ///< Game window implementation.
 
-        std::shared_ptr<Scene>         m_activeScene;    ///< Direct active scene pointer (may mirror SceneManager).
         std::shared_ptr<InputMap>      m_inputMap;       ///< Logical input mapping.
         std::shared_ptr<RawInput>      m_rawInput;       ///< Raw device input.
         std::shared_ptr<IAudioPlayer>  m_audioPlayer;    ///< Audio backend.
 
+        std::optional<std::string>     m_pendingScene;   ///< Scene change requested during an update.
+
         bool m_running = false; ///< Controls main loop execution.
+        bool m_updating = false; ///< True while the active scene updates.
 
         /***************************** Internal Loop Helpers *****************************/
 

@@ -56,13 +56,16 @@ namespace retronomicon::scene::splash{
     }
 
     void SplashScene::initiateSystems(){
+        auto engine = m_gameEngine.lock();
+        if (!engine) return;
+
         // Register systems in correct order
         addSystem(std::make_unique<AnimationSystem>());
-        addSystem(std::make_unique<InputSystem>(m_gameEngine->getInputState()));
+        addSystem(std::make_unique<InputSystem>(engine->getInputState()));
         addSystem(std::make_unique<GenericSystem<SpriteComponent>>());
-        addSystem(std::make_unique<AudioSystem>(m_gameEngine->getAudioPlayer()));
-        addSystem(std::make_unique<ExitGameSystem>(m_gameEngine));
-        addSystem(std::make_unique<SceneChangeSystem>(m_gameEngine));
+        addSystem(std::make_unique<AudioSystem>(engine->getAudioPlayer()));
+        addSystem(std::make_unique<ExitGameSystem>(engine));
+        addSystem(std::make_unique<SceneChangeSystem>(engine));
     }
 
 

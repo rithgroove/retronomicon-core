@@ -61,6 +61,6 @@ namespace retronomicon::system{
             
             /***************************** Attribute *****************************/
 
-            std::shared_ptr<GameEngine> m_gameEngine = nullptr;
+            std::weak_ptr<GameEngine> m_gameEngine; // The engine owns the scenes, which own this system.
     };
 }

@@ -6,9 +6,14 @@ namespace retronomicon::input {
     {
 
         // --- Actions ---
+        // An action is active while any of its keys is pressed.
+        std::unordered_map<std::string, bool> actions;
         for (const auto& [key, actionName] : m_actionBindings) {
-            bool pressed = raw->isKeyPressed(key);
-            state->setAction(actionName, pressed);
+            bool& active = actions[actionName];
+            active = raw->isKeyPressed(key) || active;
+        }
+        for (const auto& [actionName, active] : actions) {
+            state->setAction(actionName, active);
         }
 
         // --- Axes ---
