@@ -130,6 +130,10 @@ namespace retronomicon::component{
              */
             void changeClip(const std::string& name);
 
+            /// Switch to a clip and play it from its first frame. changeClip continues where
+            /// the clip was left, so a finished clip would stay finished.
+            void restartClip(const std::string& name);
+
             /**
              * @brief insert clip to clip Queue
              */

@@ -118,6 +118,11 @@ namespace retronomicon::animation{
 	    	 */
             float update(float dt);
 
+            /**
+             * @brief go back to the start of the first frame, also after the clip has finished
+             */
+            void restart() noexcept;
+
 	    private:
             /***************************** Attribute *****************************/
 	    	std::vector<AnimationFrame> m_frames;

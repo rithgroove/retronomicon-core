@@ -73,6 +73,7 @@ namespace retronomicon::animation{
      * @return true if successful, false if failed.
      */
     float AnimationClip::update(float dt){
+        if (isFinished()) return dt; // there is no frame left to update
         float leftOver = dt;
         while (leftOver >0.0f){
             AnimationFrame *curFrame = &m_frames[m_currentFrame];
@@ -93,5 +94,10 @@ namespace retronomicon::animation{
             leftOver = 0.0f;
         }
         return leftOver;
+    }
+
+    void AnimationClip::restart() noexcept{
+        m_currentFrame = 0;
+        for (auto& frame : m_frames) frame.reset();
     }
 }

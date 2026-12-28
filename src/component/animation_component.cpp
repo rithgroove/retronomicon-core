@@ -88,6 +88,13 @@ namespace retronomicon::component {
         }
     }
 
+    void AnimationComponent::restartClip(const std::string& name){
+        const auto it = m_animationClips.find(name);
+        if (it == m_animationClips.end()) return;
+        m_currentClip = it->second;
+        m_currentClip->restart();
+    }
+
     /**
      * @brief insert animation clip to the Queue
      */

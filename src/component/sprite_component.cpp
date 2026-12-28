@@ -61,7 +61,7 @@ namespace retronomicon::component {
         const auto position = m_transform->getRenderPosition();
         const Point anchor(m_transform->getAnchorX(), m_transform->getAnchorY());
         const Rect destination(Point(position), anchor, width, height);
-        submitQuad(server, m_texture, source, destination, m_transform->getRotation(), m_tint);
+        submitQuad(server, m_texture, source, destination, m_transform->getRotation(), m_tint, m_flipX);
     }
 
     void SpriteComponent::changeAsset(std::shared_ptr<asset::ImageAsset> asset) {

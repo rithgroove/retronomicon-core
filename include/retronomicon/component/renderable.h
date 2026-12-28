@@ -22,8 +22,10 @@ public:
 protected:
     void submitQuad(RenderingServer& server, const graphics::TexturePtr& texture,
                     const math::Rect& source, const math::Rect& destination,
-                    float rotation, const graphics::Color& tint = graphics::Color::White()) const {
-        server.submit({texture, source, destination, tint, rotation, m_layer, m_zIndex});
+                    float rotation, const graphics::Color& tint = graphics::Color::White(),
+                    bool flipX = false) const {
+        server.submit({texture, source, destination, tint, rotation, m_layer, m_zIndex,
+                       std::nullopt, 0, flipX});
     }
 
 private:

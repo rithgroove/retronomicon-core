@@ -62,6 +62,10 @@ namespace retronomicon::component {
 
         void setTint(const graphics::Color& tint) { m_tint = tint; }
 
+        /// Mirror the image left to right, for a character that faces the other way.
+        void setFlipX(bool flipX) { m_flipX = flipX; }
+        bool isFlipX() const { return m_flipX; }
+
         /// Queue the visible geometry without drawing or presenting the frame.
         void submit(RenderingServer& server) const override;
 
@@ -91,6 +95,7 @@ namespace retronomicon::component {
         /// Backend native texture (GL texture, SDL texture, etc.).
         std::shared_ptr<Texture> m_texture = nullptr;
         graphics::Color m_tint = graphics::Color::White();
+        bool m_flipX = false;
 
         // Cached ECS-owned components
         std::shared_ptr<TransformComponent>  m_transform = nullptr; ///< Position/rotation/scale data.
