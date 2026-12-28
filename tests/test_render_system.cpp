@@ -133,6 +133,26 @@ TEST_CASE_METHOD(Fixture, "Hidden entities suppress subtrees and labels apply op
     REQUIRE(recorder->draws[0].color.g() == 0);
 }
 
+TEST_CASE_METHOD(Fixture, "Labels wrap at their width before scaling", "[render]") {
+    auto child = std::make_shared<Entity>();
+    root->addChildEntity(child);
+    child->addComponent<TransformComponent>()->setScale(2, 2);
+    auto label = child->addComponent<TextLabelComponent>(
+        std::make_shared<Font>(), std::make_shared<graphics::Color>(1, 1, 1, 1), "AAA");
+    label->generateTexture(factory);
+    label->setMaxWidth(8); // Two glyphs that each advance 4.
+    root->start();
+    engine.tick(0);
+    REQUIRE(recorder->draws.size() == 3);
+    const auto& first = recorder->draws[0].destination;
+    const auto& second = recorder->draws[1].destination;
+    const auto& third = recorder->draws[2].destination;
+    REQUIRE(second.getX() - first.getX() == 8);
+    REQUIRE(second.getY() == first.getY());
+    REQUIRE(third.getX() == first.getX());
+    REQUIRE(third.getY() - first.getY() == 20);
+}
+
 TEST_CASE_METHOD(Fixture, "Animated sprites snapshot the selected crop before presentation", "[render]") {
     auto clip = std::make_shared<AnimationClip>(
         std::vector<AnimationFrame>{{0, 0, 4, 3, 100}, {4, 2, 4, 3, 100}}, "walk", true);

@@ -96,6 +96,13 @@ namespace retronomicon::component {
         void setColor(std::shared_ptr<Color> color);
 
         /**
+         * @brief Wrap lines at a width. See asset::layoutText for the rules.
+         *
+         * @param width Line width before the transform's scale. Zero disables wrapping.
+         */
+        void setMaxWidth(float width);
+
+        /**
          * @brief Set the font asset.
          *
          * Changing the font requires regenerating the texture.
@@ -155,6 +162,9 @@ namespace retronomicon::component {
 
         /** Extra spacing between lines (backend-dependent) */
         float m_lineSpacing = 0.0f;
+
+        /** Line width before scaling, or zero for no wrapping */
+        float m_maxWidth = 0.0f;
     };
 
 } // namespace retronomicon::component

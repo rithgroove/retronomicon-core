@@ -1,4 +1,5 @@
 #include "retronomicon/component/text_label_component.h"
+#include "retronomicon/asset/text_layout.h"
 #include "retronomicon/entity/entity.h"
 #include <iostream>
 
@@ -33,6 +34,10 @@ void TextLabelComponent::setColor(std::shared_ptr<Color> c) {
     m_color = c;
 }
 
+void TextLabelComponent::setMaxWidth(float width) {
+    m_maxWidth = width;
+}
+
 void TextLabelComponent::setFont(std::shared_ptr<FontAsset> f) {
     m_font = std::move(f);
 }
@@ -57,47 +62,18 @@ void TextLabelComponent::submit(RenderingServer& server) const {
     float anchorX = m_transform->getAnchorX();
     float anchorY = m_transform->getAnchorY();
 
-    float cursorX = 0.0f;
-    float cursorY = 0.0f;
+    const auto layout = asset::layoutText(*m_font, m_text, m_maxWidth, m_lineSpacing);
+    for (const auto& glyph : layout.glyphs) {
+        const auto& metrics = *glyph.metrics;
+        const float width = metrics.width * scaleX;
+        const float height = metrics.height * scaleY;
+        const float x = pos.x + (glyph.penX + metrics.bearingX) * scaleX - width * anchorX;
+        const float y = pos.y + (glyph.penY - metrics.bearingY) * scaleY +
+                        m_font->getMaxGlyphHeight() - height * anchorY;
 
-    for (char c : m_text) {
-        if (c == '\n') {
-            cursorX = 0.0f;
-            cursorY += (m_font->getPointSize() + m_lineSpacing) * scaleY;
-            continue;
-        }
-
-        const auto* gm = m_font->getGlyph(c);
-        if (!gm) continue;
-        if (gm->width == 0 || gm->height == 0) {
-            cursorX += gm->advanceX * scaleX;
-            continue;
-        }
-
-        float glyphW = gm->width * scaleX;
-        float glyphH = gm->height * scaleY;
-
-        float destX = pos.x + cursorX + gm->bearingX * scaleX - glyphW * anchorX;
-        float destY = pos.y + cursorY - (gm->bearingY * scaleY) + m_font->getMaxGlyphHeight() - glyphH * anchorY ;
-
-        Rect src(
-            (float)gm->atlasX,
-            (float)gm->atlasY,
-            (float)gm->width,
-            (float)gm->height
-        );
-        Rect dst(
-            destX,
-            destY,
-            glyphW,
-            glyphH
-        );
-
-        submitQuad(server, m_texture, src, dst, rotation, tint);
-
-        cursorX += gm->advanceX * scaleX;
+        const Rect source(metrics.atlasX, metrics.atlasY, metrics.width, metrics.height);
+        submitQuad(server, m_texture, source, Rect(x, y, width, height), rotation, tint);
     }
-
 }
 
 } // namespace retronomicon::component
