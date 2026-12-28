@@ -9,8 +9,6 @@ if(NOT TARGET Retronomicon::Graphics)
 endif()
 
 # Collect engine modules
-#add_subdirectory(lib)
-#add_subdirectory(core)
 add_subdirectory(entity)
 add_subdirectory(component)
 add_subdirectory(system)
@@ -18,7 +16,6 @@ add_subdirectory(manager)
 add_subdirectory(animation)
 target_link_libraries(retronomicon-animation PUBLIC Retronomicon::Core)
 add_subdirectory(input)
-#add_subdirectory(audio)
 add_subdirectory(engine)
 add_subdirectory(scene)
 
@@ -41,7 +38,6 @@ target_link_libraries(retronomicon
         Retronomicon::Core
         retronomicon-animation
         retronomicon-input
-        #retronomicon-audio
         retronomicon-engine
         retronomicon-scene
 )

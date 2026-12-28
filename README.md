@@ -17,8 +17,10 @@ CMake target builds the modern core modules under `src/`:
 - `engine`
 - `scene`
 
-The old `src/lib/*` tree still exists as migration/reference material, but most
-of it is not part of the active `retronomicon` target.
+The workspace's `docs/status.md` lists the last revisions with the old
+physics, scripting, menu and character code. Some legacy modules still
+include headers under `include/retronomicon/lib/`. Use the active module
+headers for new code.
 
 ## Foundation library
 
@@ -80,14 +82,10 @@ basic engine coordination with fake renderer/input/scene test doubles.
 ## Continuation Checklist
 
 1. Keep growing tests around backend contracts before large refactors.
-2. Decide the fate of `src/lib/*`: migrate useful pieces or delete dead code.
-3. Move any remaining SDL-specific active behavior out of core.
-4. Add fake `TextureManager` tests for sprite/text rendering paths.
-5. Add tests for scene reset/shutdown behavior.
-6. Add a backend-neutral example scene in the workspace, then migrate
+2. Keep platform-specific behavior in graphics and audio drivers.
+3. Add fake `TextureManager` tests for sprite/text rendering paths.
+4. Add a backend-neutral example scene in the workspace, then migrate
    conversation/card/platformer examples to use the same pattern.
-7. Move concrete SDL_mixer and OpenAL audio implementations into
-   `retronomicon-audio`.
 
 ## Notes For Future Codex Sessions
 
