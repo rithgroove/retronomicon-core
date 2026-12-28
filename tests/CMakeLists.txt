@@ -16,10 +16,5 @@ target_include_directories(engine_tests
         ${CMAKE_SOURCE_DIR}/external/catch2/src
 )
 
-include(Catch)
-catch_discover_tests(engine_tests)
-
-add_custom_command(TARGET engine_tests POST_BUILD
-    COMMAND engine_tests
-    COMMENT "🔍 Running unit tests after build..."
-)
+include("${RETRO_DIR}/cmake/RetronomiconTests.cmake")
+retronomicon_register_tests(engine_tests)
