@@ -66,3 +66,35 @@ TEST_CASE("Keys bound to the same action all trigger it", "[input]") {
     frame({});
     REQUIRE_FALSE(state->wasActionJustReleased("confirm"));
 }
+
+TEST_CASE("A key triggers every action it is bound to", "[input]") {
+    auto keys = std::make_shared<FakeKeys>();
+    retronomicon::input::InputMap map;
+    map.bindAction(Key::Escape, "back");
+    map.bindAction(Key::Escape, "pause");
+    map.bindAction(Key::Escape, "pause"); // Binding twice changes nothing.
+    map.bindAction(Key::PadB, "back");
+    REQUIRE(map.getActionBindings().at(Key::Escape).size() == 2);
+    auto state = std::make_shared<retronomicon::input::InputState>();
+    const auto frame = [&](std::unordered_set<Key> pressed) {
+        keys->pressed = std::move(pressed);
+        state->beginFrame();
+        map.updateFromRawInput(keys, state);
+    };
+
+    frame({Key::Escape});
+    REQUIRE(state->wasActionJustPressed("back"));
+    REQUIRE(state->wasActionJustPressed("pause"));
+    frame({Key::PadB});
+    REQUIRE(state->isActionActive("back"));
+    REQUIRE_FALSE(state->isActionActive("pause"));
+
+    // Rebinding a held key releases the actions it no longer triggers.
+    frame({Key::Escape});
+    map.unbindActions(Key::Escape);
+    map.bindAction(Key::Escape, "menu");
+    frame({Key::Escape});
+    REQUIRE(state->isActionActive("menu"));
+    REQUIRE_FALSE(state->isActionActive("back"));
+    REQUIRE_FALSE(state->isActionActive("pause"));
+}

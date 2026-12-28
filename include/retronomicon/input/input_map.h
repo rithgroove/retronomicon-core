@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <unordered_map>
 #include <vector>
 #include <memory>
@@ -27,7 +28,8 @@ namespace retronomicon::input {
      *  3. **InputState** stores the results for systems and gameplay logic.
      *
      * Key concepts:
-     *  - **Action Binding**: A single key → a single action name.
+     *  - **Action Binding**: A key triggers an action. A key can trigger several actions,
+     *    and an action can have several keys.
      *  - **Axis Binding**: A key contributes a value (weight) to an axis.
      *
      * Example:
@@ -46,9 +48,9 @@ namespace retronomicon::input {
         /**
          * @brief Get all action bindings.
          *
-         * @return Map from key → action name.
+         * @return Map from key → names of the actions it triggers.
          */
-        const std::unordered_map<Key, std::string>& getActionBindings() const {
+        const std::unordered_map<Key, std::vector<std::string>>& getActionBindings() const {
             return m_actionBindings;
         }
 
@@ -72,9 +74,10 @@ namespace retronomicon::input {
             oss << "[InputMap]\n";
 
             oss << "Actions:\n";
-            for (const auto& it : m_actionBindings)
-                oss << " - Key " << static_cast<int>(it.first)
-                    << " -> " << it.second << "\n";
+            for (const auto& [key, actions] : m_actionBindings)
+                for (const auto& action : actions)
+                    oss << " - Key " << static_cast<int>(key)
+                        << " -> " << action << "\n";
 
             oss << "Axes:\n";
             for (const auto& axis : m_axisBindings) {
@@ -95,13 +98,25 @@ namespace retronomicon::input {
         /***************************** Bindings *****************************/
 
         /**
-         * @brief Bind a key to a named action.
+         * @brief Bind a key to a named action, keeping its other actions.
          *
          * @param key        Physical key.
          * @param actionName Logical action name (e.g., `"Jump"`).
          */
         void bindAction(Key key, const std::string& actionName) {
-            m_actionBindings[key] = actionName;
+            auto& actions = m_actionBindings[key];
+            if (std::find(actions.begin(), actions.end(), actionName) == actions.end()) {
+                actions.push_back(actionName);
+            }
+        }
+
+        /**
+         * @brief Remove all of a key's actions, for example before rebinding it.
+         *
+         * An action left without any key is no longer active.
+         */
+        void unbindActions(Key key) {
+            m_actionBindings.erase(key);
         }
 
         /**
@@ -134,9 +149,9 @@ namespace retronomicon::input {
 
     private:
         /**
-         * @brief Maps a key to a named action.
+         * @brief Maps a key to the actions it triggers.
          */
-        std::unordered_map<Key, std::string> m_actionBindings;
+        std::unordered_map<Key, std::vector<std::string>> m_actionBindings;
 
         /**
          * @brief Maps an axis name to a list of `(Key, weight)` pairs.

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <functional>
+
 namespace retronomicon::input {
 
     /**
@@ -101,7 +104,18 @@ namespace retronomicon::input {
         MouseRight,
         MouseMiddle,
 
-        // (Gamepad button enums may be added later)
+        // ------------------------------------------------------------
+        // Gamepad buttons, from any connected gamepad
+        // ------------------------------------------------------------
+        // Face buttons follow the platform's gamepad mapping. PadA is the
+        // button it calls A, wherever that is on the device.
+        PadA, PadB, PadX, PadY,
+        PadUp, PadDown, PadLeft, PadRight,
+        PadL1, PadR1,
+        PadL2, PadR2, ///< Analog triggers count as pressed past halfway.
+        PadSelect, PadStart, PadMenu,
+
+        Count ///< Number of keys. Keep last.
     };
 
 } // namespace retronomicon::input

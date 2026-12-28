@@ -174,3 +174,15 @@ TEST_CASE("GameEngine run stops when the input requests to quit", "[engine]") {
 
     REQUIRE(rawInput->pollCount == 3);
 }
+
+TEST_CASE("GameEngine run stops on a quit request without an input map", "[engine]") {
+    auto engine = makeEngine(std::make_shared<FakeRenderer>(),
+                             std::make_shared<retronomicon::scene::SceneManager>());
+    auto rawInput = std::make_shared<FakeRawInput>();
+    rawInput->quitAfterPolls = 3;
+    engine->setInputModule(nullptr, rawInput);
+
+    engine->run();
+
+    REQUIRE(rawInput->pollCount == 3);
+}

@@ -46,7 +46,10 @@ namespace retronomicon::input {
         virtual bool isQuitRequested() const { return false; }
 
         /**
-         * @brief Query if a specific key is currently pressed.
+         * @brief Query if a specific key is pressed in this frame.
+         *
+         * The answer stays the same until the next poll(). A key that was pressed and
+         * released between two polls counts as pressed for one frame.
          *
          * @param key Engine-defined unified key enum.
          * @return true if pressed; false otherwise.

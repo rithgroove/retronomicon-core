@@ -125,12 +125,11 @@ namespace retronomicon::engine {
      * @brief method to pool event before updating
      */
     void GameEngine::handleEvents() {
-        if (m_inputMap && m_rawInput && m_inputState){
-            // m_rawInput->beginFrame();       // optional depending on backend
-            m_inputState->beginFrame();
-            m_inputMap->updateFromRawInput(m_rawInput, m_inputState);
-            if (m_rawInput->isQuitRequested()) stop();
-        }
+        if (!m_rawInput) return;
+        m_inputState->beginFrame(); // Also polls the raw input.
+        if (m_inputMap) m_inputMap->updateFromRawInput(m_rawInput, m_inputState);
+        // A game without key bindings must still close.
+        if (m_rawInput->isQuitRequested()) stop();
     }
 
     /**
