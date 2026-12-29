@@ -8,6 +8,12 @@ if(NOT TARGET Retronomicon::Graphics)
     add_subdirectory("${RETRONOMICON_GRAPHICS_SOURCE_DIR}" retronomicon_graphics_build)
 endif()
 
+if(NOT TARGET Retronomicon::Input)
+    set(RETRONOMICON_INPUT_SOURCE_DIR "${RETRO_DIR}/../retronomicon-input"
+        CACHE PATH "Shared Retronomicon input source")
+    add_subdirectory("${RETRONOMICON_INPUT_SOURCE_DIR}" retronomicon_input_build)
+endif()
+
 # Collect engine modules
 add_subdirectory(entity)
 add_subdirectory(component)
@@ -15,13 +21,12 @@ add_subdirectory(system)
 add_subdirectory(manager)
 add_subdirectory(animation)
 target_link_libraries(retronomicon-animation PUBLIC Retronomicon::Core)
-add_subdirectory(input)
 add_subdirectory(engine)
 add_subdirectory(scene)
 
 # Object libraries compile independently of the engine aggregate.
 foreach(part IN ITEMS entity component system manager engine scene)
-    target_link_libraries(retronomicon-${part} PRIVATE Retronomicon::Graphics)
+    target_link_libraries(retronomicon-${part} PRIVATE Retronomicon::Graphics Retronomicon::Input)
 endforeach()
 
 # Define the main retronomicon engine library
@@ -37,7 +42,7 @@ target_link_libraries(retronomicon
         retronomicon-manager
         Retronomicon::Core
         retronomicon-animation
-        retronomicon-input
+        Retronomicon::Input
         retronomicon-engine
         retronomicon-scene
 )
