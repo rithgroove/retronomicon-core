@@ -1,0 +1,42 @@
+#include <retronomicon/scene/scene_manager.h>
+
+namespace retronomicon::scene {
+
+void SceneManager::registerScene(const std::string& name, std::shared_ptr<Scene> scene) {
+    m_scenes[name] = scene;
+}
+
+std::shared_ptr<Scene> SceneManager::getScene(const std::string& name) const {
+    auto it = m_scenes.find(name);
+    return it != m_scenes.end() ? it->second : nullptr;
+}
+
+std::shared_ptr<Scene> SceneManager::changeScene(const std::string& name) {
+    auto scene = getScene(name);
+    if (!scene)
+        return nullptr;
+
+    // Shut down first, so requesting the active scene restarts it.
+    if (m_currentScene && m_currentScene->isInitialized()) {
+        m_currentScene->shutdown();
+    }
+
+    if (!scene->isInitialized()) {
+        scene->start();
+    } else if (scene->isRequiresReset()) {
+        scene->reset();
+    }
+
+    m_currentScene = scene;
+    return m_currentScene;
+}
+
+void SceneManager::setCurrentScene(std::shared_ptr<Scene> scene) noexcept {
+    m_currentScene = std::move(scene);
+}
+
+std::shared_ptr<Scene> SceneManager::getCurrentScene() const {
+    return m_currentScene;
+}
+
+} // namespace retronomicon::scene
