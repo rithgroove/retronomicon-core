@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdexcept>
 #include <unordered_map>
 #include <typeindex>
 #include <typeinfo>
@@ -163,6 +164,8 @@ namespace retronomicon::entity{
 
             /**
              * @brief a method to add components. this will use templates
+             * An entity holds one component of each type. Throws std::logic_error for a second one;
+             * use a child entity instead.
              * 
              * @param args the component 
              */
@@ -209,18 +212,16 @@ namespace retronomicon::entity{
     std::shared_ptr<T> Entity::addComponent(Args&&... args) {
         type_index typeId = type_index(typeid(T));
 
-        if (m_components.count(typeId) == 0) {
-            auto compPtr = std::make_shared<T>(std::forward<Args>(args)...);
-            compPtr->setOwner(shared_from_this());
-            m_components[typeId] = compPtr;
-            if constexpr (std::is_convertible_v<T*, Renderable*>) {
-                m_renderables.push_back(compPtr);
-            }
-
-            return compPtr;
+        if (m_components.count(typeId) > 0) {
+            throw std::logic_error("entity \"" + m_name + "\" already has a component of type " + typeId.name());
         }
-
-        return nullptr;
+        auto compPtr = std::make_shared<T>(std::forward<Args>(args)...);
+        compPtr->setOwner(shared_from_this());
+        m_components[typeId] = compPtr;
+        if constexpr (std::is_convertible_v<T*, Renderable*>) {
+            m_renderables.push_back(compPtr);
+        }
+        return compPtr;
     }
 
     /**

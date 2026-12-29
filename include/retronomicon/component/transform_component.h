@@ -30,7 +30,7 @@ namespace retronomicon::component{
             TransformComponent(float x, float y, float rotation = 0.0f, float scaleX = 1.0f, float scaleY = 1.0f);
 
             /**
-             * @brief a method to change x,y
+             * @brief a method to change x,y. The anchor stays as it is.
              * 
              * @param x the x position
              * @param y the y position

@@ -40,7 +40,7 @@ namespace retronomicon::component {
         Rect source(0, 0, m_texture->getWidth(), m_texture->getHeight());
         if (m_animation) {
             const auto clip = m_animation->getCurrentClip();
-            if (!clip || clip->getCurrentFrameIndex() >= static_cast<std::size_t>(clip->getFrameCount())) {
+            if (!clip || clip->getFrameCount() == 0 || (clip->isFinished() && !clip->isHolding())) {
                 return;
             }
             source = clip->getCurrentFrame().getRect();

@@ -42,8 +42,9 @@ public:
 class Recorder : public graphics::renderer::IRenderer {
 public:
     std::vector<bool> flips;
+    std::vector<float> sources; ///< The left edge of each picture in its sheet.
     void init() override {}
-    void clear() override { flips.clear(); }
+    void clear() override { flips.clear(); sources.clear(); }
     void show() override {}
     void shutdown() override {}
     int getWidth() const override { return 100; }
@@ -52,7 +53,10 @@ public:
     void renderQuad(graphics::TexturePtr, const math::Rect&, const math::Rect&, float, float,
                     const graphics::Color&) override {}
     void renderBatch(const graphics::renderer::DrawCommand* commands, std::size_t count) override {
-        for (std::size_t i = 0; i < count; ++i) flips.push_back(commands[i].flipX);
+        for (std::size_t i = 0; i < count; ++i) {
+            flips.push_back(commands[i].flipX);
+            sources.push_back(commands[i].source.getX());
+        }
     }
 };
 
@@ -99,6 +103,63 @@ TEST_CASE("Component survives updates after its default clip has finished", "[an
     AnimationComponent animation(clipOf("once", false));
     for (int i = 0; i < 10; ++i) animation.update(1.0f);
     REQUIRE(animation.getCurrentClip()->isFinished());
+}
+
+TEST_CASE("Finished clip shows its last frame", "[animation]") {
+    auto clip = clipOf("once", false);
+    clip->update(5);
+    REQUIRE(clip->isFinished());
+    REQUIRE(clip->getCurrentFrame().getX() == 4);
+}
+
+TEST_CASE("Component goes back to its default clip, or holds the last frame of the finished one", "[animation]") {
+    for (const bool hold : {false, true}) {
+        AnimationComponent animation(clipOf("idle", true));
+        auto fall = clipOf("fall", false);
+        fall->setHold(hold);
+        REQUIRE(fall->isHolding() == hold);
+        animation.addClip(fall);
+        animation.restartClip("fall");
+        for (int i = 0; i < 10; ++i) animation.update(0.5f);
+        REQUIRE(animation.getCurrentStateName() == (hold ? "fall" : "idle"));
+        if (hold) REQUIRE(animation.getCurrentFrame().getX() == 4);
+        // A held clip can begin again.
+        animation.restartClip("fall");
+        REQUIRE(animation.getCurrentFrame().getX() == 0);
+    }
+}
+
+TEST_CASE("Queued clip follows a clip that holds its last frame", "[animation]") {
+    AnimationComponent animation(clipOf("idle", true));
+    animation.addClip(std::make_shared<AnimationClip>(std::vector<AnimationFrame>{{0, 0, 4, 4, 1.0f}}, "fall", false, true));
+    animation.restartClip("fall");
+    animation.queueAnimationClip(clipOf("rise", true));
+    animation.update(1.5f);
+    REQUIRE(animation.getCurrentStateName() == "rise");
+}
+
+TEST_CASE("Sprite draws the last frame of a finished clip only if it holds", "[render]") {
+    for (const bool hold : {false, true}) {
+        auto entity = std::make_shared<entity::Entity>("hero");
+        entity->addComponent<component::TransformComponent>(10.0f, 10.0f);
+        auto clip = clipOf("fall", false);
+        clip->setHold(hold);
+        auto animation = entity->addComponent<AnimationComponent>(clip);
+        auto sprite = entity->addComponent<component::SpriteComponent>(nullptr);
+        sprite->generateTexture(std::make_shared<Factory>());
+        entity->start();
+        Recorder renderer;
+        graphics::renderer::RenderingServer server(renderer);
+        const auto draw = [&] {
+            server.beginFrame();
+            sprite->submit(server);
+            server.endFrame();
+            return renderer.sources;
+        };
+        REQUIRE(draw() == std::vector<float>{0});
+        for (int i = 0; i < 10; ++i) animation->update(0.5f);
+        REQUIRE(draw() == (hold ? std::vector<float>{4} : std::vector<float>{}));
+    }
 }
 
 TEST_CASE("Sprite can face the other way", "[render]") {

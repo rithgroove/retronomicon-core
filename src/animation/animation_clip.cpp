@@ -18,10 +18,12 @@ namespace retronomicon::animation{
      */
     AnimationClip::AnimationClip(const std::vector<AnimationFrame>& frames,
                                  const std::string& name,
-                                 bool repeat) noexcept
+                                 bool repeat,
+                                 bool hold) noexcept
         : m_frames(frames),
           m_name(std::move(name)),
           m_repeat(repeat),
+          m_hold(hold),
           m_currentFrame(0)
     {
         // std::cout<<"repeat : " <<repeat<<std::endl;

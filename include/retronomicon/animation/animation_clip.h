@@ -22,8 +22,9 @@ namespace retronomicon::animation{
 	    	 * @param frames the std::vector respresentation of the frames
 	    	 * @param name the name of of this animation
 	    	 * @param repeat set true if this animation is repeated
+	    	 * @param hold set true to stay on the last frame instead of going back to the default clip
 	    	 */
-    		AnimationClip(const std::vector<AnimationFrame>& frames, const std::string& name,bool repeat) noexcept;
+    		AnimationClip(const std::vector<AnimationFrame>& frames, const std::string& name,bool repeat, bool hold = false) noexcept;
 
 		    /***************************** Destructor *****************************/
 
@@ -45,6 +46,13 @@ namespace retronomicon::animation{
 	    	 */
 	        void setRepeat(bool repeat) noexcept { m_repeat = repeat;} 
 
+	    	/**
+	    	 * @brief set what an AnimationComponent does when this clip is over and none is queued.
+	    	 * 
+	    	 * @param hold true = this clip stays current and its last frame is drawn, false = the default clip follows
+	    	 */
+	        void setHold(bool hold) noexcept { m_hold = hold;}
+
 	    	/***************************** Getter *****************************/
 
 			/**
@@ -57,16 +65,16 @@ namespace retronomicon::animation{
 			/**
 	    	 * @brief getter of the current frame index
 	    	 * 
-	    	 * @return the current frame index
+	    	 * @return the current frame index, or the number of frames once the clip is finished
 	    	 */    
 	        [[nodiscard]] size_t getCurrentFrameIndex() const noexcept{ return static_cast<size_t>(m_currentFrame); }
 
 			/**
-	    	 * @brief getter of the current frame
+	    	 * @brief getter of the current frame. A finished clip returns its last one.
 	    	 * 
 	    	 * @return the current frame in AnimationFrame class
 	    	 */    
-	        [[nodiscard]] const AnimationFrame& getCurrentFrame() const noexcept{ return m_frames[m_currentFrame]; }
+	        [[nodiscard]] const AnimationFrame& getCurrentFrame() const noexcept{ return m_frames[isFinished() ? m_frames.size() - 1 : m_currentFrame]; }
 
 			/**
 	    	 * @brief get the number of frame in this clip
@@ -83,6 +91,13 @@ namespace retronomicon::animation{
 	    	 * @return the current frame in AnimationFrame class
 	    	 */    
 	        [[nodiscard]] bool isRepeating() const noexcept{ return m_repeat; }
+
+	        /**
+	    	 * @brief utility to check if it stays on its last frame
+	    	 * 
+	    	 * @return true if the last frame is held
+	    	 */    
+	        [[nodiscard]] bool isHolding() const noexcept{ return m_hold; }
 
 	    	/**
 	    	 * @brief a method to check if the animation is finished?
@@ -128,6 +143,7 @@ namespace retronomicon::animation{
 	    	std::vector<AnimationFrame> m_frames;
 	    	std::string m_name;
 	    	bool m_repeat		= false;
+	    	bool m_hold			= false;
 	    	int m_currentFrame	= 0;
     };
 } // namespace Retronomicon

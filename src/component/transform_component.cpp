@@ -21,8 +21,6 @@ namespace retronomicon::component{
     void TransformComponent::setPosition(float newX, float newY) {
         m_x = newX;
         m_y = newY;
-        m_anchorX = 0.5;
-        m_anchorY = 0.5;
     }
 
     void TransformComponent::setAnchor(float anchorX,float anchorY){

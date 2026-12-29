@@ -136,7 +136,7 @@ namespace retronomicon::component {
                 } else {
                     if (m_listener) {
                         m_listener->onAnimationFinished(this);
-                    } else {
+                    } else if (!m_currentClip->isHolding()) {
                         reset();
                     }
                     break; // Prevent another loop with a now-reset clip
