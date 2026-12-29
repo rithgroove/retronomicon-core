@@ -1,3 +1,4 @@
+#include "retronomicon/input/key_name.h"
 #include <catch2/catch_test_macros.hpp>
 
 #include "retronomicon/input/input_map.h"
@@ -11,6 +12,9 @@
 
 namespace {
 
+using retronomicon::input::InputMap;
+using retronomicon::input::keyFromName;
+using retronomicon::input::keyName;
 using retronomicon::input::Key;
 
 class FakeKeys : public retronomicon::input::RawInput {
@@ -97,4 +101,33 @@ TEST_CASE("A key triggers every action it is bound to", "[input]") {
     REQUIRE(state->isActionActive("menu"));
     REQUIRE_FALSE(state->isActionActive("back"));
     REQUIRE_FALSE(state->isActionActive("pause"));
+}
+
+TEST_CASE("Every key has its own name", "[input]") {
+    std::unordered_set<std::string> names;
+    for (int i = 1; i < int(Key::Count); ++i) {
+        CAPTURE(i);
+        const auto name = keyName(Key(i));
+        REQUIRE_FALSE(name.empty());
+        REQUIRE(names.insert(name).second);
+        REQUIRE(keyFromName(name) == Key(i));
+    }
+    REQUIRE(keyName(Key::Z) == "Z");
+    REQUIRE(keyName(Key::F12) == "F12");
+    REQUIRE(keyName(Key::PageDown) == "Page Down");
+    REQUIRE(keyName(Key::NumpadDecimal) == "Num .");
+    REQUIRE(keyName(Key::PadMenu) == "Pad Menu");
+    REQUIRE(keyName(Key::Unknown).empty());
+    REQUIRE(keyFromName("") == Key::Unknown);
+    REQUIRE(keyFromName("nothing") == Key::Unknown);
+}
+
+TEST_CASE("Unbinding an action keeps the other actions of its keys", "[input]") {
+    InputMap map;
+    map.bindAction(Key::Space, "jump");
+    map.bindAction(Key::Space, "confirm");
+    map.bindAction(Key::Z, "jump");
+    map.unbindAction("jump");
+    REQUIRE(map.getActionBindings().at(Key::Space) == std::vector<std::string>{"confirm"});
+    REQUIRE(map.getActionBindings().at(Key::Z).empty());
 }

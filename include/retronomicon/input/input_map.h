@@ -136,6 +136,13 @@ namespace retronomicon::input {
             m_actionBindings.erase(key);
         }
 
+        /// Remove an action from every key. The keys keep their other actions.
+        void unbindAction(const std::string& actionName) {
+            for (auto& [key, actions] : m_actionBindings) {
+                actions.erase(std::remove(actions.begin(), actions.end(), actionName), actions.end());
+            }
+        }
+
         /**
          * @brief Bind a key to contribute to a named axis.
          *
